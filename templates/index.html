@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 40px;
+            background: #020617;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .navbar h2 {
+            color: #38bdf8;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 90vh;
+        }
+
+        .card {
+            background: #020617;
+            padding: 40px;
+            border-radius: 14px;
+            width: 650px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+            padding: 12px;
+            background: #0f172a;
+            color: white;
+            font-size: 14px;
+            resize: none;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .file-upload {
+            margin-top: 12px;
+            padding: 10px;
+            border: 1px dashed #1e293b;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        input[type="file"] {
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #0f172a;
+            border-left: 4px solid #38bdf8;
+            border-radius: 6px;
+        }
+
+        .confidence {
+            color: #22c55e;
+            margin-top: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #1e293b;
+            padding: 5px 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2>AI Resume Analyzer</h2>
+    <div>🚀 Smart Hiring Tool</div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h1>Resume Classification</h1>
+        <div class="subtitle">Paste your resume or upload a PDF to analyze job category</div>
+
+        <form method="POST" enctype="multipart/form-data">
+            <textarea name="resume" placeholder="Paste resume text..."></textarea>
+
+            <div class="file-upload">
+                Upload PDF Resume<br>
+                <input type="file" name="file">
+            </div>
+
+            <button type="submit">Analyze Resume</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result">
+                <strong>🎯 Category:</strong> {{ prediction }}
+
+                <div class="confidence">
+                    Confidence: {{ confidence }}%
+                </div>
+
+                <div class="badge">AI Powered</div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
