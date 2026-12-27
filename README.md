@@ -1,43 +1,38 @@
-# AI-Based Resume Screening & Candidate Classification
+# AI Resume Analyzer
 
-An NLP-powered resume screening tool. Upload a resume (PDF or pasted text) and the app cleans and vectorizes the text, then uses a trained classifier to predict the most likely job category/role and reports a confidence score.
+Upload a resume as a PDF, or paste the text, and the app predicts which of 25 job categories it fits best, with a confidence score.
 
 ## How it works
 
-1. **Text extraction** — `pdfplumber` pulls raw text out of an uploaded PDF resume (or you can paste resume text directly).
-2. **Cleaning** — the raw text is lowercased and stripped of emails, URLs, punctuation, and non-ASCII characters (`clean_resume()` in `app.py`).
-3. **Vectorization** — the cleaned text is transformed with a pre-fitted `TfidfVectorizer` (`vectorizer.pkl`).
-4. **Classification** — a trained scikit-learn classifier (`model.pkl`) predicts the candidate's category and returns a confidence percentage.
-5. **Result** — rendered back to the user on the same page.
+1. `pdfplumber` reads the text from the PDF.
+2. `cleaning.py` removes emails, links and punctuation.
+3. TF-IDF turns the text into numbers.
+4. Logistic regression picks the category.
 
-The model and vectorizer were trained in `Resume Screening NLP Usecase.ipynb` on `ResumeDataSet.csv`.
+## Results
 
-## Project structure
+| Metric | Score |
+|---|---|
+| Accuracy | 84.4% |
+| Macro F1 | 80.6% |
 
-```
-app.py              Flask app — routes, PDF extraction, cleaning, prediction
-templates/index.html  Upload form + result display
-Resume Screening NLP Usecase.ipynb   Training notebook (EDA, TF-IDF, model training)
-ResumeDataSet.csv   Training data
-requirements.txt    Python dependencies
-```
+These are averages from 3-fold cross-validation, repeated 5 times.
 
-## Setup
+My first version scored 99%, but that number was wrong. The dataset has 962 rows and only 166 unique resumes, so copies of the same resume were in both the training and test sets. I now remove duplicates before splitting. The first version is still in the notebook.
+
+## Run it
 
 ```bash
 git clone https://github.com/Harshagnih0tri/AI-BASED-RESUME-SCREENING-AND-CANDIDATE-CLASSIFICATION.git
 cd AI-BASED-RESUME-SCREENING-AND-CANDIDATE-CLASSIFICATION
 pip install -r requirements.txt
-```
-
-`model.pkl` and `vectorizer.pkl` are not committed (they're large binary artifacts, ~100MB+). Regenerate them by running `Resume Screening NLP Usecase.ipynb` end to end — it saves both files into the project root. Once they exist, run:
-
-```bash
 python app.py
 ```
 
-and open `http://localhost:5000`.
+Open http://localhost:5000. The trained model is included. To train it again, run `python train.py`. To run the tests, run `pytest`.
 
-## Tech stack
+## Limits
 
-Python, Flask, scikit-learn, pandas, pdfplumber, TF-IDF vectorization.
+- 166 resumes is a small dataset, and some categories have only 3 examples.
+- Confidence is often low because it is split across 25 categories.
+- It only knows these 25 categories, so any other resume is still put into one of them.
