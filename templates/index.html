@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AI Resume Analyzer</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
@@ -28,14 +30,17 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 90vh;
+            min-height: 90vh;
+            padding: 20px;
         }
 
         .card {
             background: #020617;
             padding: 40px;
             border-radius: 14px;
-            width: 650px;
+            width: 100%;
+            max-width: 650px;
+            box-sizing: border-box;
             box-shadow: 0 10px 40px rgba(0,0,0,0.6);
         }
 
@@ -53,6 +58,7 @@
 
         textarea {
             width: 100%;
+            box-sizing: border-box;
             height: 140px;
             border-radius: 10px;
             border: 1px solid #1e293b;
@@ -109,16 +115,21 @@
 
         .confidence {
             color: #22c55e;
-            margin-top: 5px;
         }
 
-        .badge {
-            display: inline-block;
-            background: #1e293b;
-            padding: 5px 10px;
-            border-radius: 6px;
-            margin-top: 10px;
-            font-size: 12px;
+        .error {
+            border-left-color: #f87171;
+        }
+
+        .hint {
+            margin-top: 5px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .matches {
+            margin: 10px 0 0;
+            padding-left: 20px;
         }
     </style>
 </head>
@@ -136,7 +147,7 @@
         <div class="subtitle">Paste your resume or upload a PDF to analyze job category</div>
 
         <form method="POST" enctype="multipart/form-data">
-            <textarea name="resume" placeholder="Paste resume text..."></textarea>
+            <textarea name="resume" aria-label="Resume text" placeholder="Paste resume text..."></textarea>
 
             <div class="file-upload">
                 Upload PDF Resume<br>
@@ -146,15 +157,22 @@
             <button type="submit">Analyze Resume</button>
         </form>
 
-        {% if prediction %}
+        {% if error %}
+            <div class="result error" role="alert">{{ error }}</div>
+        {% elif predictions %}
             <div class="result">
-                <strong>🎯 Category:</strong> {{ prediction }}
+                {% if unsure %}
+                    <strong>Not sure about this one.</strong>
+                    <div class="hint">The text may be too short, or not fit any category the model knows. Closest matches:</div>
+                {% else %}
+                    <strong>Best match: {{ predictions[0][0] }}</strong>
+                {% endif %}
 
-                <div class="confidence">
-                    Confidence: {{ confidence }}%
-                </div>
-
-                <div class="badge">AI Powered</div>
+                <ol class="matches">
+                    {% for category, confidence in predictions %}
+                        <li>{{ category }} <span class="confidence">{{ confidence }}%</span></li>
+                    {% endfor %}
+                </ol>
             </div>
         {% endif %}
     </div>
