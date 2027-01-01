@@ -1,19 +1,21 @@
 # AI Resume Analyzer
 
-Upload a resume as a PDF, or paste the text, and the app predicts which of 25 job categories it fits best, with a confidence score.
+Upload a resume as a PDF, or paste the text, and the app shows the 3 job categories it fits best, out of 25, with a confidence score for each.
 
 ## How it works
 
 1. `pdfplumber` reads the text from the PDF.
 2. `cleaning.py` removes emails, links and punctuation.
 3. TF-IDF turns the text into numbers.
-4. Logistic regression picks the category.
+4. Logistic regression scores every category, and the app shows the top 3.
+5. If the best score is under 8%, the app says it is not sure. In cross-validation, answers below that were right only about 60% of the time.
 
 ## Results
 
 | Metric | Score |
 |---|---|
 | Accuracy | 84.4% |
+| Right category in the top 3 | 95.0% |
 | Macro F1 | 80.6% |
 
 These are averages from 3-fold cross-validation, repeated 5 times.
@@ -35,4 +37,5 @@ Open http://localhost:5000. The trained model is included. To train it again, ru
 
 - 166 resumes is a small dataset, and some categories have only 3 examples.
 - Confidence is often low because it is split across 25 categories.
-- It only knows these 25 categories, so any other resume is still put into one of them.
+- It only knows these 25 categories, so any other resume gets the closest matches from this list.
+- It cannot read scanned PDFs. The app asks you to paste the text instead.
